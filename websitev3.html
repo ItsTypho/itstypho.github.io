@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tyler Vore // ItsTypho — Arizona Systems &amp; Real-Time Production</title>
+  <meta name="description" content="Tyler Vore (ItsTypho) — IT infrastructure, live broadcast production, LED volumes, and Unreal Engine 5 environments based in Arizona." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: rgba(15, 15, 19, 0.78);
+      --ink: #efece6;
+      --muted: #8b8d94;
+      --copper: #d96b27;
+      --copper-glow: rgba(217, 107, 39, 0.24);
+      --line: rgba(239, 236, 230, 0.11);
+      --line-strong: rgba(239, 236, 230, 0.24);
+      --max-w: 1220px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: "Space Grotesk", "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      background: var(--bg);
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--copper);
+      color: #070709;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+    /* ---------- Fixed WebGL2 Terrain Canvas ---------- */
+    #terrain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    .atmosphere-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 45%, transparent 30%, rgba(7, 7, 9, 0.72) 100%),
+        linear-gradient(180deg, rgba(7, 7, 9, 0.55) 0%, transparent 18%, transparent 72%, rgba(7, 7, 9, 0.94) 100%);
+    }
+
+    .app-layer {
+      position: relative;
+      z-index: 2;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ---------- Top Telemetry Bar ---------- */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 7, 9, 0.65);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 60px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--copper);
+      display: inline-block;
+      box-shadow: 0 0 12px var(--copper);
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .hud-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .hud-telemetry strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .hud-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .hud-nav a:hover,
+    .cmd-trigger:hover {
+      color: var(--ink);
+    }
+
+    .cmd-trigger {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      background: rgba(239, 236, 230, 0.04);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .cmd-trigger:hover {
+      border-color: var(--copper);
+      background: var(--copper-glow);
+    }
+
+    /* ---------- Hero Stage ---------- */
+    .hero {
+      min-height: calc(100svh - 60px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 56px 0 36px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero-top-meta .az-coord {
+      color: var(--copper);
+    }
+
+    .hero-center {
+      margin: auto 0;
+      padding: 40px 0;
+      display: grid;
+      grid-template-columns: 1.5fr 0.9fr;
+      gap: 36px 48px;
+      align-items: end;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 6vw, 4.9rem);
+      font-weight: 600;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      margin-left: -0.05em;
+    }
+
+    .hero-title em {
+      font-style: normal;
+      color: var(--copper);
+    }
+
+    .hero-aside {
+      border-left: 1px solid var(--line-strong);
+      padding-left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 390px;
+    }
+
+    .hero-desc strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-copper {
+      background: var(--copper);
+      color: #070709;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 12px 20px;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .btn-copper:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 11px 18px;
+      border: 1px solid var(--line-strong);
+      background: rgba(7, 7, 9, 0.5);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--ink);
+      background: rgba(239, 236, 230, 0.06);
+    }
+
+    .hero-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .shader-modes {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .shader-label {
+      color: var(--muted);
+      margin-right: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .mode-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: rgba(7, 7, 9, 0.55);
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .mode-btn.active {
+      color: #070709;
+      background: var(--ink);
+      border-color: var(--ink);
+      font-weight: 500;
+    }
+
+    .scroll-cue {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* ---------- Shared Section Styling ---------- */
+    .section {
+      padding: 88px 0;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(7, 7, 9, 0.55) 0%, rgba(7, 7, 9, 0.84) 100%);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--copper);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .section-h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 3.2vw, 2.55rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-left: -0.03em;
+      line-height: 1.08;
+    }
+
+    .section-note {
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 400px;
+    }
+
+    /* ---------- Interactive Architecture Patchbay ---------- */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+    }
+
+    .arch-canvas-wrap {
+      position: relative;
+      min-height: 410px;
+      border-right: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    #arch-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .arch-hint {
+      position: absolute;
+      left: 16px;
+      bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      pointer-events: none;
+      letter-spacing: 0.04em;
+    }
+
+    .arch-inspector {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .inspector-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+
+    .insp-tab {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      transition: all 0.16s ease;
+    }
+
+    .insp-tab.active {
+      border-color: var(--copper);
+      color: var(--ink);
+      background: var(--copper-glow);
+    }
+
+    .insp-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--copper);
+      margin-bottom: 6px;
+    }
+
+    .insp-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .insp-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .spec-table {
+      border-top: 1px solid var(--line);
+    }
+
+    .spec-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.84rem;
+    }
+
+    .spec-line span:first-child {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .spec-line span:last-child {
+      text-align: right;
+      color: var(--ink);
+    }
+
+    /* ---------- Interactive Work Modules Grid ---------- */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .lab-card {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease;
+    }
+
+    .lab-card:hover {
+      border-color: rgba(217, 107, 39, 0.55);
+    }
+
+    .lab-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #090a0d;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .lab-viewport canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .lab-overlay-ui {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .mini-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .mini-btn {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 4px 8px;
+      background: rgba(7, 7, 9, 0.85);
+      border: 1px solid var(--line-strong);
+      color: var(--muted);
+    }
+
+    .mini-btn.active,
+    .mini-btn:hover {
+      color: var(--ink);
+      border-color: var(--copper);
+    }
+
+    .sun-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 120px;
+      height: 3px;
+      background: var(--line-strong);
+      outline: none;
+    }
+
+    .sun-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      background: var(--copper);
+      cursor: pointer;
+    }
+
+    .lab-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .lab-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .lab-meta-row span:first-child {
+      color: var(--copper);
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .lab-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .lab-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .inspect-link {
+      color: var(--ink);
+      border-bottom: 1px solid var(--copper);
+      padding-bottom: 1px;
+    }
+
+    .inspect-link:hover {
+      color: var(--copper);
+    }
+
+    /* ---------- Arizona / Hardware Bench Strip ---------- */
+    .bench-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .bench-cell {
+      padding: 24px;
+      border-right: 1px solid var(--line);
+    }
+
+    .bench-cell:last-child {
+      border-right: none;
+    }
+
+    .bench-val {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+
+    .bench-val span {
+      color: var(--copper);
+    }
+
+    .bench-key {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ---------- Contact & Horizon Footer ---------- */
+    .contact-section {
+      padding: 84px 0 48px;
+      background: rgba(7, 7, 9, 0.92);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 36px;
+      align-items: end;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .contact-h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      margin-left: -0.04em;
+    }
+
+    .contact-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .email-copy {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--copper);
+      color: var(--ink);
+    }
+
+    .email-copy:hover {
+      color: var(--copper);
+    }
+
+    .social-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .social-links a:hover {
+      color: var(--ink);
+    }
+
+    .footer-bar {
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* ---------- Command Palette / Terminal Overlay ---------- */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(7, 7, 9, 0.82);
+      backdrop-filter: blur(8px);
+      align-items: flex-start;
+      justify-content: center;
+      padding: 10vh 20px 20px;
+    }
+
+    .overlay-backdrop.open {
+      display: flex;
+    }
+
+    .cmd-modal {
+      width: 100%;
+      max-width: 640px;
+      background: #0d0e12;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
+    }
+
+    .cmd-head {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px;
+      gap: 10px;
+    }
+
+    .cmd-prompt {
+      font-family: var(--font-mono);
+      color: var(--copper);
+      font-size: 0.85rem;
+    }
+
+    .cmd-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    .cmd-output {
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cmd-output .out-bright { color: var(--ink); }
+    .cmd-output .out-copper { color: var(--copper); }
+
+    .cmd-quick-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--line);
+    }
+
+    .cmd-quick-btn {
+      background: #0d0e12;
+      padding: 11px 16px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .cmd-quick-btn:hover {
+      background: #14161d;
+      color: var(--ink);
+    }
+
+    /* ---------- Case Study Drawer Modal ---------- */
+    .case-modal {
+      width: 100%;
+      max-width: 760px;
+      background: #0d0e12;
+      border: 1px solid var(--line-strong);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .case-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .hud-telemetry { display: none; }
+      .hero-center { grid-template-columns: 1fr; }
+      .hero-aside { border-left: none; border-top: 1px solid var(--line); padding-left: 0; padding-top: 20px; }
+      .arch-grid { grid-template-columns: 1fr; }
+      .arch-canvas-wrap { border-right: none; border-bottom: 1px solid var(--line); min-height: 300px; }
+      .lab-grid { grid-template-columns: 1fr; }
+      .bench-strip { grid-template-columns: repeat(2, 1fr); }
+      .bench-cell:nth-child(2) { border-right: none; }
+      .bench-cell:nth-child(1), .bench-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .wrap { padding: 0 18px; }
+      .hud-nav a { display: none; }
+      .bench-strip { grid-template-columns: 1fr; }
+      .bench-cell { border-right: none; border-bottom: 1px solid var(--line); }
+      .bench-cell:last-child { border-bottom: none; }
+      .cmd-quick-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Live WebGL2 Sonoran Topography Engine -->
+  <canvas id="terrain-canvas" aria-hidden="true"></canvas>
+  <div class="atmosphere-vignette" aria-hidden="true"></div>
+
+  <div class="app-layer">
+    <!-- Sticky Telemetry Header -->
+    <header class="hud-header">
+      <div class="wrap hud-row">
+        <a href="#" class="brand">
+          <span class="brand-mark"></span>
+          <span>TYLER VORE</span>
+          <span class="brand-tag">// ITSTYPHO</span>
+        </a>
+
+        <div class="hud-telemetry">
+          <span>AZ_MST <strong id="az-clock">--:--:--</strong></span>
+          <span>33.4484°N 112.0740°W</span>
+          <span>RENDER <strong id="fps-readout">GL2 · 60FPS</strong></span>
+        </div>
+
+        <nav class="hud-nav">
+          <a href="#systems">Systems</a>
+          <a href="#work">Work</a>
+          <a href="#contact">Contact</a>
+          <button class="cmd-trigger" id="openCmdBtn" title="Command Console (Ctrl/Cmd + K)">&gt;_ CMD</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Full-Viewport Hero -->
+    <section class="hero">
+      <div class="wrap" style="display:flex; flex-direction:column; flex:1; justify-content:space-between;">
+        <div class="hero-top-meta">
+          <span>SONORAN INFRASTRUCTURE &amp; REAL-TIME MEDIA</span>
+          <span class="az-coord">BASE // PHOENIX — TEMPE, ARIZONA</span>
+        </div>
+
+        <div class="hero-center">
+          <h1 class="hero-title">
+            Real-time <em>systems</em>,<br />forged in the desert.
+          </h1>
+
+          <div class="hero-aside">
+            <p class="hero-desc">
+              <strong>Tyler Vore (ItsTypho)</strong> — Architecting enterprise networks, live LED broadcast stages, and real-time Unreal Engine 5 environments.
+            </p>
+            <div class="hero-actions">
+              <a href="#work" class="btn-copper">Explore Live Systems</a>
+              <a href="#systems" class="btn-ghost">Architecture Map</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-bottom-bar">
+          <div class="shader-modes" role="group" aria-label="Terrain shader mode">
+            <span class="shader-label">Terrain Shader:</span>
+            <button class="mode-btn active" data-mode="0">01 Copper Dusk</button>
+            <button class="mode-btn" data-mode="1">02 LiDAR Mesh</button>
+            <button class="mode-btn" data-mode="2">03 Desert Thermal</button>
+          </div>
+          <div class="scroll-cue">MOVE CURSOR TO SWEEP LIDAR &middot; SCROLL TO FLY OVER</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Interactive Architecture Patchbay -->
+    <section id="systems" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">01 // Signal &amp; Infrastructure Topology</div>
+            <h2 class="section-h2">Interactive Systems Map</h2>
+          </div>
+          <p class="section-note">
+            Click any node in the live patchbay to inspect the hardware, protocols, and real-time pipelines connecting each discipline.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-canvas-wrap">
+            <canvas id="arch-canvas"></canvas>
+            <div class="arch-hint">[ CLICK A NODE TO ROUTE TELEMETRY ]</div>
+          </div>
+
+          <div class="arch-inspector">
+            <div>
+              <div class="inspector-tabs" id="inspTabs">
+                <button class="insp-tab active" data-node="0">NET/INFRA</button>
+                <button class="insp-tab" data-node="1">LIVE STAGE</button>
+                <button class="insp-tab" data-node="2">UE5+ 3D</button>
+                <button class="insp-tab" data-node="3">OPS/LEAD</button>
+              </div>
+
+              <div class="insp-code" id="inspCode">NODE_01 // INFRASTRUCTURE</div>
+              <h3 class="insp-title" id="inspTitle">IT, Networks &amp; Server Core</h3>
+              <p class="insp-desc" id="inspDesc">
+                Designing resilient low-latency networks, segmented VLANs, NAS storage pipelines, and custom hardware–software bridges built for high-stakes live environments.
+              </p>
+            </div>
+
+            <div class="spec-table" id="inspSpecs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Work Lab -->
+    <section id="work" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">02 // Interactive Modules &amp; Selected Work</div>
+            <h2 class="section-h2">Live Production &amp; 3D Lab</h2>
+          </div>
+          <p class="section-note">
+            Interactive simulations of my core workflows—switch broadcast feeds, scrub desert sunlight, trigger network failover, or disturb the shader field.
+          </p>
+        </div>
+
+        <div class="lab-grid">
+          <!-- Module 1: Broadcast Multiviewer -->
+          <article class="lab-card">
+            <div class="lab-viewport">
+              <canvas id="canvas-broadcast"></canvas>
+              <div class="lab-overlay-ui">
+                <div class="mini-controls" id="camSwitchers">
+                  <button class="mini-btn active" data-cam="0">CAM 1 // OBS</button>
+                  <button class="mini-btn" data-cam="1">CAM 2 // FREE</button>
+                  <button class="mini-btn" data-cam="2">CAM 3 // TAC</button>
+                </div>
+                <span class="mini-btn" style="color:var(--copper); border-color:var(--copper);">PGM LIVE</span>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="lab-meta-row">
+                <span>BROADCAST // OBSERVING</span>
+                <span>1080p60 / GENLOCK</span>
+              </div>
+              <h3 class="lab-title">Tournament Broadcast &amp; In-Game Observing</h3>
+              <p class="lab-desc">Live Counter-Strike camera direction, replay timing, and broadcast integration for competitive events.</p>
+              <div class="lab-footer">
+                <span>OBS · SDI/NDI · Tally</span>
+                <button class="inspect-link" data-case="0">Technical Brief &rarr;</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Module 2: UE5 Sonoran Lighting Rig -->
+          <article class="lab-card">
+            <div class="lab-viewport">
+              <canvas id="canvas-ue5"></canvas>
+              <div class="lab-overlay-ui">
+                <div class="mini-controls">
+                  <span class="mini-btn" id="sunTimeLabel">AZ SUN 17:40 MST</span>
+                  <input type="range" min="0" max="100" value="76" class="sun-slider" id="sunSlider" aria-label="Sun azimuth" />
+                </div>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="lab-meta-row">
+                <span>UNREAL ENGINE 5+</span>
+                <span>LUMEN / NANITE</span>
+              </div>
+              <h3 class="lab-title">Sonoran Environment &amp; Lighting Study</h3>
+              <p class="lab-desc">Real-time desert mesa composition, atmospheric sky rig, and performance-tuned shaders for virtual sets.</p>
+              <div class="lab-footer">
+                <span>UE5 · Shaders · Backups</span>
+                <button class="inspect-link" data-case="1">Technical Brief &rarr;</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Module 3: LED Volume & Network Failover -->
+          <article class="lab-card">
+            <div class="lab-viewport">
+              <canvas id="canvas-network"></canvas>
+              <div class="lab-overlay-ui">
+                <div class="mini-controls">
+                  <button class="mini-btn active" id="failoverBtn">SIMULATE FAILOVER</button>
+                </div>
+                <span class="mini-btn" id="netStatusBadge">PRIMARY BUS // OK</span>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="lab-meta-row">
+                <span>INFRASTRUCTURE // LED VOLUME</span>
+                <span>10GbE / REDUNDANT</span>
+              </div>
+              <h3 class="lab-title">LED Volume &amp; Live Stage Infrastructure</h3>
+              <p class="lab-desc">On-set systems engineering, node synchronization, hardware–software bridges, and automated asset backups.</p>
+              <div class="lab-footer">
+                <span>Servers · LED Processors · Sync</span>
+                <button class="inspect-link" data-case="2">Technical Brief &rarr;</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Module 4: Custom Tooling & Flow Field -->
+          <article class="lab-card">
+            <div class="lab-viewport">
+              <canvas id="canvas-shader"></canvas>
+              <div class="lab-overlay-ui">
+                <div class="mini-controls">
+                  <span class="mini-btn">MOVE CURSOR OVER FIELD</span>
+                </div>
+              </div>
+            </div>
+            <div class="lab-body">
+              <div class="lab-meta-row">
+                <span>TOOLING // REAL-TIME 3D</span>
+                <span>CUSTOM PIPELINE</span>
+              </div>
+              <h3 class="lab-title">Custom Production Programming &amp; Blockouts</h3>
+              <p class="lab-desc">From storyboard and spatial blocking to custom scripts and real-time broadcast tooling.</p>
+              <div class="lab-footer">
+                <span>Blueprints · Python · GLSL</span>
+                <button class="inspect-link" data-case="3">Technical Brief &rarr;</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Telemetry Metrics Strip -->
+    <section class="section" style="padding: 56px 0;">
+      <div class="wrap">
+        <div class="bench-strip">
+          <div class="bench-cell">
+            <div class="bench-val">AZ<span>//</span>MST</div>
+            <div class="bench-key">Phoenix–Tempe Base (No DST)</div>
+          </div>
+          <div class="bench-cell">
+            <div class="bench-val">UE<span>5+</span></div>
+            <div class="bench-key">Real-Time Environments &amp; Sets</div>
+          </div>
+          <div class="bench-cell">
+            <div class="bench-val">10<span>GbE</span></div>
+            <div class="bench-key">Production &amp; Storage Backbones</div>
+          </div>
+          <div class="bench-cell">
+            <div class="bench-val">LED<span>//</span>OBS</div>
+            <div class="bench-key">Live Stage &amp; Broadcast Ops</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Horizon Footer -->
+    <footer id="contact" class="contact-section">
+      <div class="wrap">
+        <div class="contact-grid">
+          <h2 class="contact-h2">
+            Built for live sets,<br />networks &amp; real-time 3D.
+          </h2>
+
+          <div class="contact-panel">
+            <button class="email-copy" id="copyEmailBtn" data-email="contact@tylervore.com">
+              contact@tylervore.com [COPY]
+            </button>
+            <div class="social-links">
+              <a href="https://twitch.tv/itstypho" target="_blank" rel="noopener noreferrer">Twitch &nearr;</a>
+              <a href="https://x.com/ItsTypho" target="_blank" rel="noopener noreferrer">X / Twitter &nearr;</a>
+              <a href="https://github.com/ItsTypho" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>&copy; <span id="year"></span> TYLER VORE // ITSTYPHO</span>
+          <span>ARIZONA · 33.4484° N, 112.0740° W · HOSTED VIA GITHUB PAGES</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Command Console Modal (Ctrl/Cmd + K) -->
+  <div class="overlay-backdrop" id="cmdOverlay" aria-hidden="true">
+    <div class="cmd-modal" role="dialog" aria-label="Command Console">
+      <div class="cmd-head">
+        <span class="cmd-prompt">az@itstypho:~$</span>
+        <input type="text" class="cmd-input" id="cmdInput" placeholder="Type 'help', 'az', 'stack', 'mode lidar', or choose below..." autocomplete="off" />
+        <button class="mini-btn" id="closeCmdBtn">ESC</button>
+      </div>
+      <div class="cmd-output" id="cmdOutput">
+        <div class="out-bright">SONORAN_OS // Command Console Ready.</div>
+        <div>Type <span class="out-copper">help</span> for commands or click a quick action.</div>
+      </div>
+      <div class="cmd-quick-list">
+        <button class="cmd-quick-btn" data-action="mode:0"><span>Shader: Copper Dusk</span><span>01</span></button>
+        <button class="cmd-quick-btn" data-action="mode:1"><span>Shader: LiDAR Mesh</span><span>02</span></button>
+        <button class="cmd-quick-btn" data-action="mode:2"><span>Shader: Desert Thermal</span><span>03</span></button>
+        <button class="cmd-quick-btn" data-action="nav:#systems"><span>Jump to Architecture Map</span><span>#systems</span></button>
+        <button class="cmd-quick-btn" data-action="nav:#work"><span>Jump to Production Lab</span><span>#work</span></button>
+        <button class="cmd-quick-btn" data-action="copy"><span>Copy Email Address</span><span>contact@tylervore.com</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Case Study Technical Brief Modal -->
+  <div class="overlay-backdrop" id="caseOverlay" aria-hidden="true">
+    <div class="case-modal" role="dialog" aria-label="Technical Brief">
+      <div class="case-top">
+        <div>
+          <div class="kicker" id="caseKicker">BRIEF // 01</div>
+          <h3 class="insp-title" id="caseTitle" style="margin-bottom:0;">Title</h3>
+        </div>
+        <button class="mini-btn" id="closeCaseBtn">CLOSE [ESC]</button>
+      </div>
+      <p class="insp-desc" id="caseBody" style="margin-bottom:4px;"></p>
+      <div class="spec-table" id="caseSpecs"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. LIVE ARIZONA CLOCK & HiDPI CANVAS HELPER
+    // =========================================================================
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    function syncHiDpiCanvas(canvas, ctx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = canvas.clientWidth;
+      const ch = canvas.clientHeight;
+      const targetW = Math.max(1, Math.floor(cw * dpr));
+      const targetH = Math.max(1, Math.floor(ch * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: cw, h: ch };
+    }
+
+    function updateAzClock() {
+      try {
+        const now = new Date();
+        const az = now.toLocaleTimeString("en-US", {
+          timeZone: "America/Phoenix",
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        document.getElementById("az-clock").textContent = az;
+      } catch (e) {
+        document.getElementById("az-clock").textContent = "MST";
+      }
+    }
+    updateAzClock();
+    setInterval(updateAzClock, 1000);
+
+    // =========================================================================
+    // 2. WEBGL2 SONORAN DESERT TOPOGRAPHY ENGINE (+ 2D CONTOUR FALLBACK)
+    // =========================================================================
+    (function initTerrainEngine() {
+      const canvas = document.getElementById("terrain-canvas");
+      const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
+      const fpsEl = document.getElementById("fps-readout");
+
+      let currentMode = 0;
+      window.setTerrainMode = function (modeIdx) {
+        currentMode = modeIdx;
+        document.querySelectorAll(".mode-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.mode) === modeIdx);
+        });
+      };
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => window.setTerrainMode(Number(btn.dataset.mode)));
+      });
+
+      if (!gl) {
+        // Graceful 2D Desert Contour Fallback
+        fpsEl.textContent = "2D CONTOUR";
+        const ctx = canvas.getContext("2d");
+        function draw2D(now) {
+          const { w, h } = syncHiDpiCanvas(canvas, ctx);
+          const t = now * 0.0005;
+          ctx.fillStyle = "#070709";
+          ctx.fillRect(0, 0, w, h);
+          for (let row = 0; row < 26; row++) {
+            ctx.beginPath();
+            const baseY = h * 0.25 + row * (h * 0.03);
+            for (let x = 0; x <= w; x += 14) {
+              const elev = Math.sin(x * 0.006 + row * 0.35 + t) * 24 + Math.cos(x * 0.015 - row * 0.2) * 12;
+              if (x === 0) ctx.moveTo(x, baseY + elev);
+              else ctx.lineTo(x, baseY + elev);
+            }
+            ctx.strokeStyle = row % 5 === 0 ? "rgba(217,107,39,0.42)" : "rgba(239,236,230,0.09)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+          requestAnimationFrame(draw2D);
+        }
+        requestAnimationFrame(draw2D);
+        return;
+      }
+
+      const vsSource = `#version 300 es
+      precision highp float;
+
+      in vec2 a_pos;
+      uniform float u_time;
+      uniform float u_scroll;
+      uniform float u_aspect;
+      uniform vec2 u_mouse;
+
+      out vec3 v_worldPos;
+      out vec3 v_normal;
+      out float v_elev;
+      out float v_dist;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+
+      float terrain(vec2 p) {
+        float n = 0.0;
+        float amp = 0.52;
+        vec2 q = p * 0.55;
+        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 4; i++) {
+          float v = noise(q);
+          float ridge = 1.0 - abs(v * 2.0 - 1.0);
+          n += ridge * ridge * amp;
+          q = rot * q * 2.04 + vec2(1.7, 9.2);
+          amp *= 0.48;
+        }
+        float valley = smoothstep(0.15, 2.2, abs(p.x - sin(p.y * 0.25) * 0.6));
+        float mesa = floor(n * 9.0) / 9.0;
+        float h = mix(n, mesa, 0.22) * (0.38 + 0.95 * valley);
+        return h * 1.45;
+      }
+
+      void main() {
+        float travel = u_time * 0.14 + u_scroll * 3.8;
+        vec2 worldXZ = vec2(a_pos.x * 5.2, a_pos.y * 5.2 - 3.6 - travel);
+
+        float h = terrain(worldXZ);
+        vec3 wp = vec3(worldXZ.x, h, worldXZ.y);
+
+        float eps = 0.05;
+        float hx = terrain(worldXZ + vec2(eps, 0.0)) - terrain(worldXZ - vec2(eps, 0.0));
+        float hz = terrain(worldXZ + vec2(0.0, eps)) - terrain(worldXZ - vec2(0.0, eps));
+        v_normal = normalize(vec3(-hx, 2.0 * eps, -hz));
+
+        vec3 camPos = vec3(u_mouse.x * 0.45, 1.65 + u_scroll * 0.45 - u_mouse.y * 0.18, 0.9 - travel);
+        vec3 target = vec3(u_mouse.x * 0.15, 0.52, -4.4 - travel);
+
+        vec3 f = normalize(target - camPos);
+        vec3 r = normalize(cross(f, vec3(0.0, 1.0, 0.0)));
+        vec3 u = cross(r, f);
+
+        vec3 rel = wp - camPos;
+        vec3 viewPos = vec3(dot(rel, r), dot(rel, u), dot(rel, f));
+
+        float fov = 1.45;
+        vec2 proj = vec2(viewPos.x / u_aspect, viewPos.y) * fov;
+        float z = max(viewPos.z, 0.05);
+
+        float nearP = 0.1;
+        float farP = 18.0;
+        float zClip = (z * (farP + nearP) - 2.0 * farP * nearP) / (farP - nearP);
+
+        v_worldPos = wp;
+        v_elev = h;
+        v_dist = length(rel);
+
+        gl_Position = vec4(proj, zClip, z);
+      }`;
+
+      const fsSource = `#version 300 es
+      precision highp float;
+
+      in vec3 v_worldPos;
+      in vec3 v_normal;
+      in float v_elev;
+      in float v_dist;
+
+      uniform float u_time;
+      uniform float u_scroll;
+      uniform vec2 u_mouse;
+      uniform int u_mode;
+
+      out vec4 fragColor;
+
+      void main() {
+        vec3 n = normalize(v_normal);
+        vec3 sunDir = normalize(vec3(0.65, 0.38, -0.65));
+        float diff = max(dot(n, sunDir), 0.0);
+        float rim = pow(1.0 - max(n.y, 0.0), 2.5);
+
+        float freq = 18.0;
+        float c = v_elev * freq;
+        float line = abs(fract(c - 0.5) - 0.5) / max(fwidth(c), 0.0001);
+        float iso = 1.0 - smoothstep(0.0, 1.35, line);
+
+        float majorC = v_elev * (freq * 0.2);
+        float majorLine = abs(fract(majorC - 0.5) - 0.5) / max(fwidth(majorC), 0.0001);
+        float majorIso = 1.0 - smoothstep(0.0, 1.45, majorLine);
+
+        float travel = u_time * 0.14 + u_scroll * 3.8;
+        vec2 cursorTarget = vec2(u_mouse.x * 3.2, -2.8 + u_mouse.y * 2.2 - travel);
+        float cursorDist = length(v_worldPos.xz - cursorTarget);
+        float pulseRadius = fract(u_time * 0.35) * 3.8;
+        float pulseRing = smoothstep(0.22, 0.0, abs(cursorDist - pulseRadius)) * (1.0 - pulseRadius / 3.8);
+        float cursorGlow = smoothstep(1.9, 0.0, cursorDist);
+
+        vec2 gridUV = v_worldPos.xz * 2.0;
+        vec2 g = abs(fract(gridUV - 0.5) - 0.5) / max(fwidth(gridUV), 0.0001);
+        float grid = 1.0 - smoothstep(0.0, 1.2, min(g.x, g.y));
+
+        vec3 bg = vec3(0.027, 0.027, 0.035);
+        vec3 copper = vec3(0.851, 0.420, 0.153);
+        vec3 bone = vec3(0.937, 0.925, 0.902);
+
+        vec3 col = bg;
+
+        if (u_mode == 0) {
+          vec3 basalt = mix(vec3(0.035, 0.032, 0.038), vec3(0.14, 0.085, 0.065), diff);
+          col = basalt + copper * (rim * 0.14);
+          col = mix(col, copper * 0.85, iso * (0.28 + 0.55 * cursorGlow));
+          col = mix(col, bone, majorIso * (0.35 + 0.5 * cursorGlow));
+          col += copper * pulseRing * 0.45;
+        } else if (u_mode == 1) {
+          col = bg + vec3(0.03, 0.035, 0.045) * diff;
+          col = mix(col, vec3(0.32, 0.34, 0.38), grid * 0.25);
+          col = mix(col, bone, iso * 0.55);
+          col = mix(col, copper, majorIso * 0.95);
+          col += bone * pulseRing * 0.5;
+        } else {
+          float heat = clamp(v_elev * 0.72 + diff * 0.25, 0.0, 1.0);
+          vec3 cLow = vec3(0.04, 0.05, 0.11);
+          vec3 therm = heat < 0.55
+            ? mix(cLow, copper, heat / 0.55)
+            : mix(copper, bone, (heat - 0.55) / 0.45);
+          col = therm * 0.78;
+          col = mix(col, bg, iso * 0.38);
+          col += bone * pulseRing * 0.45;
+        }
+
+        float fog = exp(-v_dist * v_dist * 0.022);
+        col = mix(bg, col, clamp(fog, 0.0, 1.0));
+
+        fragColor = vec4(col, 1.0);
+      }`;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error(gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      }
+
+      const vs = compile(gl.VERTEX_SHADER, vsSource);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSource);
+      if (!vs || !fs) return;
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+
+      const segs = window.innerWidth < 768 ? 88 : 140;
+      const verts = [];
+      const indices = [];
+      for (let z = 0; z <= segs; z++) {
+        for (let x = 0; x <= segs; x++) {
+          verts.push((x / segs) * 2 - 1, (z / segs) * 2 - 1);
+        }
+      }
+      for (let z = 0; z < segs; z++) {
+        for (let x = 0; x < segs; x++) {
+          const i = z * (segs + 1) + x;
+          indices.push(i, i + 1, i + segs + 1);
+          indices.push(i + 1, i + segs + 2, i + segs + 1);
+        }
+      }
+
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+
+      const ibo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+      const posLoc = gl.getAttribLocation(prog, "a_pos");
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      const uTime = gl.getUniformLocation(prog, "u_time");
+      const uScroll = gl.getUniformLocation(prog, "u_scroll");
+      const uAspect = gl.getUniformLocation(prog, "u_aspect");
+      const uMouse = gl.getUniformLocation(prog, "u_mouse");
+      const uMode = gl.getUniformLocation(prog, "u_mode");
+
+      let targetMouse = { x: 0, y: 0 };
+      let mouse = { x: 0, y: 0 };
+      let scrollNorm = 0;
+
+      window.addEventListener("pointermove", (e) => {
+        targetMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        targetMouse.y = (e.clientY / window.innerHeight) * 2 - 1;
+      }, { passive: true });
+
+      window.addEventListener("scroll", () => {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollNorm = window.scrollY / maxScroll;
+      }, { passive: true });
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.clearColor(0.027, 0.027, 0.035, 1.0);
+
+      let frames = 0;
+      let lastFpsTime = performance.now();
+      const start = performance.now();
+
+      function render(now) {
+        const t = (now - start) * 0.001;
+        mouse.x += (targetMouse.x - mouse.x) * 0.07;
+        mouse.y += (targetMouse.y - mouse.y) * 0.07;
+
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.uniform1f(uTime, t);
+        gl.uniform1f(uScroll, scrollNorm);
+        gl.uniform1f(uAspect, canvas.width / Math.max(1, canvas.height));
+        gl.uniform2f(uMouse, mouse.x, mouse.y);
+        gl.uniform1i(uMode, currentMode);
+
+        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+
+        frames++;
+        if (now - lastFpsTime >= 1000) {
+          fpsEl.textContent = "GL2 · " + frames + "FPS";
+          frames = 0;
+          lastFpsTime = now;
+        }
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
+
+    // =========================================================================
+    // 3. INTERACTIVE SYSTEMS PATCHBAY CANVAS + INSPECTOR
+    // =========================================================================
+    (function initArchitecturePatchbay() {
+      const nodes = [
+        {
+          code: "NODE_01 // INFRASTRUCTURE",
+          title: "IT, Networks & Server Core",
+          desc: "Designing resilient low-latency networks, segmented VLANs, NAS storage pipelines, and custom hardware–software bridges built for high-stakes live environments.",
+          specs: [
+            ["Backbone", "10GbE / Managed Switching / Redundant Links"],
+            ["Storage", "Automated Asset Pipelines & Off-Site Backups"],
+            ["Integration", "Custom Hardware–Software Bridges & Telemetry"],
+            ["Environment", "Enterprise & On-Set Production Networks"]
+          ]
+        },
+        {
+          code: "NODE_02 // LIVE STAGE & VOLUME",
+          title: "Live Production & LED Volumes",
+          desc: "Hands-on stage engineering for live broadcasts and virtual production—maintaining large-scale LED volumes, genlock sync, and camera/broadcast signal flow.",
+          specs: [
+            ["Broadcast", "CS2 Observing / Live Camera Direction"],
+            ["Hardware", "LED Processors, Genlock, SDI / NDI / OBS"],
+            ["Reliability", "Real-World On-Set Troubleshooting"],
+            ["Format", "Multi-Cam Live Feeds & Replay Workflows"]
+          ]
+        },
+        {
+          code: "NODE_03 // REAL-TIME 3D",
+          title: "Unreal Engine 5+ & Spatial Design",
+          desc: "Building complete virtual environments from storyboard and spatial blockout to real-time lighting, shaders, and frame-locked scene optimization.",
+          specs: [
+            ["Engine", "Unreal Engine 5+ (Lumen, Nanite, nDisplay)"],
+            ["Pipeline", "Storyboard -> Blockout -> Lighting -> Delivery"],
+            ["Optimization", "Frame-Time Profiling & Level Streaming"],
+            ["Look Dev", "Custom Shaders, Color & Composition"]
+          ]
+        },
+        {
+          code: "NODE_04 // LEADERSHIP & OPS",
+          title: "Team, Event & Program Operations",
+          desc: "Leading competitive rosters, coordinating cross-disciplinary technical meetings, and executing tournament and production timelines cleanly.",
+          specs: [
+            ["Leadership", "Esports Coaching & Roster Management"],
+            ["Coordination", "Cross-Team Technical Meetings & Run-of-Show"],
+            ["Operations", "Live Event Ops & Project Management"],
+            ["Strategy", "Content Strategy & Deliverable Planning"]
+          ]
+        }
+      ];
+
+      let activeIdx = 0;
+      const canvas = document.getElementById("arch-canvas");
+      const ctx = canvas.getContext("2d");
+
+      const inspCode = document.getElementById("inspCode");
+      const inspTitle = document.getElementById("inspTitle");
+      const inspDesc = document.getElementById("inspDesc");
+      const inspSpecs = document.getElementById("inspSpecs");
+      const inspTabs = document.querySelectorAll(".insp-tab");
+
+      function selectNode(idx) {
+        activeIdx = idx;
+        const n = nodes[idx];
+        inspCode.textContent = n.code;
+        inspTitle.textContent = n.title;
+        inspDesc.textContent = n.desc;
+        inspSpecs.innerHTML = n.specs
+          .map(([k, v]) => `<div class="spec-line"><span>${k}</span><span>${v}</span></div>`)
+          .join("");
+        inspTabs.forEach((t) => t.classList.toggle("active", Number(t.dataset.node) === idx));
+      }
+
+      inspTabs.forEach((t) => {
+        t.addEventListener("click", () => selectNode(Number(t.dataset.node)));
+      });
+      selectNode(0);
+
+      const coords = [
+        { x: 0.25, y: 0.28, label: "01 // NET_CORE", sub: "10GbE & Servers" },
+        { x: 0.75, y: 0.28, label: "02 // LED_STAGE", sub: "Volume & Broadcast" },
+        { x: 0.75, y: 0.72, label: "03 // UE5_ENGINE", sub: "Real-Time 3D" },
+        { x: 0.25, y: 0.72, label: "04 // OPS_LEAD", sub: "Execution & Events" }
+      ];
+      const edges = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3]];
+
+      canvas.addEventListener("click", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        coords.forEach((c, i) => {
+          const px = c.x * rect.width;
+          const py = c.y * rect.height;
+          if (Math.abs(mx - px) < 92 && Math.abs(my - py) < 40) {
+            selectNode(i);
+          }
+        });
+      });
+
+      function drawArch(now) {
+        const { w, h } = syncHiDpiCanvas(canvas, ctx);
+        const t = now * 0.001;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = "rgba(239, 236, 230, 0.09)";
+        for (let gx = 24; gx < w; gx += 28) {
+          for (let gy = 24; gy < h; gy += 28) {
+            ctx.fillRect(gx, gy, 1, 1);
+          }
+        }
+
+        edges.forEach(([a, b], idx) => {
+          const ax = coords[a].x * w, ay = coords[a].y * h;
+          const bx = coords[b].x * w, by = coords[b].y * h;
+          const isHot = a === activeIdx || b === activeIdx;
+
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.strokeStyle = isHot ? "rgba(217, 107, 39, 0.48)" : "rgba(239, 236, 230, 0.12)";
+          ctx.lineWidth = isHot ? 1.5 : 1;
+          ctx.stroke();
+
+          const prog = (t * (0.28 + idx * 0.05) + idx * 0.21) % 1;
+          const px = ax + (bx - ax) * prog;
+          const py = ay + (by - ay) * prog;
+          ctx.beginPath();
+          ctx.arc(px, py, isHot ? 3 : 2, 0, Math.PI * 2);
+          ctx.fillStyle = isHot ? "#d96b27" : "rgba(239, 236, 230, 0.45)";
+          ctx.fill();
+        });
+
+        const boxW = Math.min(182, w * 0.4);
+        const boxH = 62;
+        coords.forEach((c, i) => {
+          const cx = c.x * w;
+          const cy = c.y * h;
+          const x = cx - boxW / 2;
+          const y = cy - boxH / 2;
+          const active = i === activeIdx;
+
+          ctx.fillStyle = active ? "#151211" : "#0b0c10";
+          ctx.fillRect(x, y, boxW, boxH);
+
+          ctx.strokeStyle = active ? "#d96b27" : "rgba(239, 236, 230, 0.22)";
+          ctx.lineWidth = active ? 1.5 : 1;
+          ctx.strokeRect(x, y, boxW, boxH);
+
+          if (active) {
+            ctx.fillStyle = "#d96b27";
+            ctx.fillRect(x, y, 4, boxH);
+          }
+
+          ctx.font = "500 11px 'JetBrains Mono', monospace";
+          ctx.fillStyle = active ? "#d96b27" : "#8b8d94";
+          ctx.fillText(c.label, x + 14, y + 25);
+
+          ctx.font = "500 13px 'Space Grotesk', sans-serif";
+          ctx.fillStyle = "#efece6";
+          ctx.fillText(c.sub, x + 14, y + 45);
+        });
+
+        requestAnimationFrame(drawArch);
+      }
+      requestAnimationFrame(drawArch);
+    })();
+
+    // =========================================================================
+    // 4. INTERACTIVE WORK LAB CANVASES (4 LIVE HiDPI MINI ENGINES)
+    // =========================================================================
+
+    // --- 4A: Broadcast Multiviewer & Observing Simulation ---
+    (function initBroadcastLab() {
+      const canvas = document.getElementById("canvas-broadcast");
+      const ctx = canvas.getContext("2d");
+      let activeCam = 0;
+
+      document.querySelectorAll("#camSwitchers .mini-btn").forEach((b) => {
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          activeCam = Number(b.dataset.cam);
+          document.querySelectorAll("#camSwitchers .mini-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+        });
+      });
+
+      function draw(now) {
+        const { w, h } = syncHiDpiCanvas(canvas, ctx);
+        const t = now * 0.001;
+
+        ctx.fillStyle = "#08090c";
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.5 + Math.sin(t * (0.7 + activeCam * 0.3)) * (w * 0.14);
+        const cy = h * 0.48 + Math.cos(t * 0.5) * (h * 0.08);
+
+        ctx.strokeStyle = "rgba(239, 236, 230, 0.08)";
+        ctx.lineWidth = 1;
+        for (let i = -6; i <= 6; i++) {
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5 + i * 24, h * 0.32);
+          ctx.lineTo(w * 0.5 + i * 74, h);
+          ctx.stroke();
+        }
+        for (let y = h * 0.36; y < h; y += 22) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = "#d96b27";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(cx - 32, cy - 22, 64, 44);
+        ctx.beginPath();
+        ctx.moveTo(cx - 44, cy); ctx.lineTo(cx - 26, cy);
+        ctx.moveTo(cx + 26, cy); ctx.lineTo(cx + 44, cy);
+        ctx.stroke();
+
+        for (let i = 0; i < 12; i++) {
+          const level = (Math.sin(t * 7 + i * 0.9) * 0.5 + 0.5) * 0.8 + 0.1;
+          ctx.fillStyle = level > 0.78 ? "#d96b27" : "rgba(239, 236, 230, 0.4)";
+          ctx.fillRect(w - 22, h - 54 - i * 8, 10, 5);
+        }
+
+        ctx.font = "11px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "#efece6";
+        const camNames = ["CAM_01 // SITE A EXECUTE", "CAM_02 // FREE-ROAM DOLLY", "CAM_03 // TACTICAL OVERHEAD"];
+        ctx.fillText(camNames[activeCam], 14, 22);
+        ctx.fillStyle = "#8b8d94";
+        ctx.fillText("TC " + new Date().toISOString().substr(11, 8) + ":24", 14, 38);
+
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+
+    // --- 4B: UE5 Sonoran Sunset Lighting Scrubber ---
+    (function initUE5Lab() {
+      const canvas = document.getElementById("canvas-ue5");
+      const ctx = canvas.getContext("2d");
+      const slider = document.getElementById("sunSlider");
+      const label = document.getElementById("sunTimeLabel");
+      let sunNorm = 0.76;
+
+      slider.addEventListener("input", () => {
+        sunNorm = slider.value / 100;
+        const hrs = Math.floor(6 + sunNorm * 13.5);
+        const mins = Math.floor(((6 + sunNorm * 13.5) % 1) * 60);
+        label.textContent = "AZ SUN " + String(hrs).padStart(2, "0") + ":" + String(mins).padStart(2, "0") + " MST";
+      });
+
+      function draw() {
+        const { w, h } = syncHiDpiCanvas(canvas, ctx);
+
+        const duskFactor = Math.sin(sunNorm * Math.PI);
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, "#070709");
+        grad.addColorStop(0.65, `rgba(217, 107, 39, ${0.14 + (1 - duskFactor) * 0.25})`);
+        grad.addColorStop(1, "#120d0b");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        const sunX = w * (0.15 + sunNorm * 0.7);
+        const sunY = h * (0.62 - Math.sin(sunNorm * Math.PI) * 0.42);
+        const glow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 90);
+        glow.addColorStop(0, "#efece6");
+        glow.addColorStop(0.22, "rgba(217, 107, 39, 0.75)");
+        glow.addColorStop(1, "rgba(217, 107, 39, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 90, 0, Math.PI * 2);
+        ctx.fill();
+
+        const layers = [
+          { yBase: 0.56, amp: 24, col: "#141112", rim: "rgba(217,107,39,0.35)" },
+          { yBase: 0.68, amp: 30, col: "#0d0c0e", rim: "rgba(217,107,39,0.55)" },
+          { yBase: 0.80, amp: 18, col: "#070709", rim: "rgba(239,236,230,0.22)" }
+        ];
+
+        layers.forEach((L, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 8) {
+            const ridge = Math.sin(x * 0.015 + idx * 2.1) * L.amp + Math.cos(x * 0.04 - idx) * 8;
+            const plateau = Math.max(-L.amp * 0.55, Math.min(L.amp * 0.55, ridge));
+            ctx.lineTo(x, h * L.yBase + plateau);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fillStyle = L.col;
+          ctx.fill();
+          ctx.strokeStyle = L.rim;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+
+    // --- 4C: LED Volume & Network Failover Visualizer ---
+    (function initNetworkLab() {
+      const canvas = document.getElementById("canvas-network");
+      const ctx = canvas.getContext("2d");
+      const btn = document.getElementById("failoverBtn");
+      const badge = document.getElementById("netStatusBadge");
+      let failover = false;
+
+      btn.addEventListener("click", () => {
+        failover = !failover;
+        badge.textContent = failover ? "BACKUP BUS // ACTIVE" : "PRIMARY BUS // OK";
+        badge.style.color = failover ? "#d96b27" : "#efece6";
+      });
+
+      function draw(now) {
+        const { w, h } = syncHiDpiCanvas(canvas, ctx);
+        const t = now * 0.001;
+
+        ctx.fillStyle = "#08090c";
+        ctx.fillRect(0, 0, w, h);
+
+        const cols = 10, rows = 4;
+        const tileW = (w - 80) / cols;
+        const tileH = (h * 0.44) / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = 40 + c * tileW;
+            const y = 26 + r * tileH;
+            const wave = Math.sin(t * 2.2 + c * 0.4 + r * 0.7) * 0.5 + 0.5;
+            ctx.fillStyle = failover && c === 4 && r === 1
+              ? "rgba(217, 107, 39, 0.55)"
+              : `rgba(239, 236, 230, ${0.04 + wave * 0.08})`;
+            ctx.fillRect(x + 1, y + 1, tileW - 2, tileH - 2);
+          }
+        }
+
+        const busY1 = h * 0.64;
+        const busY2 = h * 0.76;
+
+        ctx.strokeStyle = failover ? "rgba(239, 236, 230, 0.12)" : "#efece6";
+        ctx.lineWidth = failover ? 1 : 2;
+        ctx.beginPath(); ctx.moveTo(40, busY1); ctx.lineTo(w - 40, busY1); ctx.stroke();
+
+        ctx.strokeStyle = failover ? "#d96b27" : "rgba(239, 236, 230, 0.16)";
+        ctx.lineWidth = failover ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(40, busY2); ctx.lineTo(w - 40, busY2); ctx.stroke();
+
+        const activeY = failover ? busY2 : busY1;
+        for (let i = 0; i < 6; i++) {
+          const px = 40 + (((t * 140 + i * 95) % (w - 80)));
+          ctx.fillStyle = failover ? "#d96b27" : "#efece6";
+          ctx.fillRect(px, activeY - 3, 12, 6);
+        }
+
+        ctx.font = "10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "#8b8d94";
+        ctx.fillText("10GbE PRIMARY", 40, busY1 - 7);
+        ctx.fillText("10GbE REDUNDANT FAILOVER", 40, busY2 - 7);
+
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+
+    // --- 4D: Interactive Vector Flow Field ---
+    (function initShaderLab() {
+      const canvas = document.getElementById("canvas-shader");
+      const ctx = canvas.getContext("2d");
+      let mx = -999, my = -999;
+
+      canvas.addEventListener("pointermove", (e) => {
+        const r = canvas.getBoundingClientRect();
+        mx = e.clientX - r.left;
+        my = e.clientY - r.top;
+      });
+      canvas.addEventListener("pointerleave", () => { mx = -999; my = -999; });
+
+      function draw(now) {
+        const { w, h } = syncHiDpiCanvas(canvas, ctx);
+        const t = now * 0.001;
+
+        ctx.fillStyle = "#08090c";
+        ctx.fillRect(0, 0, w, h);
+
+        const step = 22;
+        for (let y = 18; y < h - 36; y += step) {
+          for (let x = 18; x < w - 18; x += step) {
+            const dx = mx - x;
+            const dy = my - y;
+            const d = Math.hypot(dx, dy);
+            const influence = mx > 0 ? Math.max(0, 1 - d / 130) : 0;
+            const angle = Math.sin(x * 0.015 + t) * Math.cos(y * 0.015 - t) * 1.8 + influence * Math.atan2(dy, dx);
+            const len = 7 + influence * 10;
+
+            ctx.strokeStyle = influence > 0.15
+              ? `rgba(217, 107, 39, ${0.35 + influence * 0.65})`
+              : "rgba(239, 236, 230, 0.25)";
+            ctx.lineWidth = 1 + influence;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+            ctx.stroke();
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+
+    // =========================================================================
+    // 5. CASE STUDY MODAL
+    // =========================================================================
+    const cases = [
+      {
+        kicker: "BRIEF // 01 — BROADCAST & OBSERVING",
+        title: "Tournament Broadcast & In-Game Observing",
+        body: "Live observing requires anticipating utility, timings, and player rotations seconds before they happen while feeding clean visual narratives to broadcast directors and replay operators.",
+        specs: [
+          ["Focus", "Counter-Strike Live Observing & Broadcast Flow"],
+          ["Tooling", "OBS Studio, SDI/NDI Feeds, Custom Keybinds, Tally"],
+          ["Priority", "Zero Missed Action & Smooth Spatial Storytelling"]
+        ]
+      },
+      {
+        kicker: "BRIEF // 02 — UNREAL ENGINE 5+",
+        title: "Sonoran Environment & Real-Time Lighting",
+        body: "Virtual environments designed from initial spatial blockout through lighting, shader authoring, and frame-time profiling so scenes hold rock-solid frame rates on live LED stages.",
+        specs: [
+          ["Engine", "Unreal Engine 5+ (Lumen, Nanite, Sequencer)"],
+          ["Craft", "Level Design, Optimization, Color & Composition"],
+          ["Pipeline", "Versioned Asset Management & Automated Backups"]
+        ]
+      },
+      {
+        kicker: "BRIEF // 03 — LIVE STAGE INFRASTRUCTURE",
+        title: "LED Volume & Production Network Engineering",
+        body: "End-to-end infrastructure built for live sets: high-throughput storage servers, isolated production VLANs, hardware–software sync bridges, and on-set fault recovery.",
+        specs: [
+          ["Networks", "Managed Switching, 10GbE Backbones, Failover"],
+          ["Stage", "Large-Scale LED Volume Calibration & Maintenance"],
+          ["Execution", "On-Set Troubleshooting Under Live Show Clocks"]
+        ]
+      },
+      {
+        kicker: "BRIEF // 04 — TOOLING & LEADERSHIP",
+        title: "Custom Production Programming & Ops",
+        body: "Bridging creative and engineering teams—combining custom scripting, 3D pre-vis blockouts, meeting coordination, and competitive roster/program management.",
+        specs: [
+          ["Development", "Blueprints, GLSL Shaders, Workflow Automation"],
+          ["Leadership", "Esports Coaching, Event Ops, Project Management"],
+          ["Location", "Arizona (MST) — Available Remote & On-Site"]
+        ]
+      }
+    ];
+
+    const caseOverlay = document.getElementById("caseOverlay");
+    document.querySelectorAll(".inspect-link").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const c = cases[Number(btn.dataset.case)];
+        document.getElementById("caseKicker").textContent = c.kicker;
+        document.getElementById("caseTitle").textContent = c.title;
+        document.getElementById("caseBody").textContent = c.body;
+        document.getElementById("caseSpecs").innerHTML = c.specs
+          .map(([k, v]) => `<div class="spec-line"><span>${k}</span><span>${v}</span></div>`)
+          .join("");
+        caseOverlay.classList.add("open");
+        caseOverlay.setAttribute("aria-hidden", "false");
+      });
+    });
+
+    function closeCaseModal() {
+      caseOverlay.classList.remove("open");
+      caseOverlay.setAttribute("aria-hidden", "true");
+    }
+    document.getElementById("closeCaseBtn").addEventListener("click", closeCaseModal);
+    caseOverlay.addEventListener("click", (e) => { if (e.target === caseOverlay) closeCaseModal(); });
+
+    // =========================================================================
+    // 6. COMMAND PALETTE / TERMINAL (CTRL/CMD + K)
+    // =========================================================================
+    const cmdOverlay = document.getElementById("cmdOverlay");
+    const cmdInput = document.getElementById("cmdInput");
+    const cmdOutput = document.getElementById("cmdOutput");
+
+    function openCmd() {
+      cmdOverlay.classList.add("open");
+      cmdOverlay.setAttribute("aria-hidden", "false");
+      setTimeout(() => cmdInput.focus(), 20);
+    }
+
+    function closeCmd() {
+      cmdOverlay.classList.remove("open");
+      cmdOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    function logCmd(text, cls = "") {
+      const div = document.createElement("div");
+      if (cls) div.className = cls;
+      div.textContent = text;
+      cmdOutput.appendChild(div);
+      cmdOutput.scrollTop = cmdOutput.scrollHeight;
+    }
+
+    document.getElementById("openCmdBtn").addEventListener("click", openCmd);
+    document.getElementById("closeCmdBtn").addEventListener("click", closeCmd);
+    cmdOverlay.addEventListener("click", (e) => { if (e.target === cmdOverlay) closeCmd(); });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        cmdOverlay.classList.contains("open") ? closeCmd() : openCmd();
+      } else if (e.key === "Escape") {
+        closeCmd();
+        closeCaseModal();
+      }
+    });
+
+    cmdInput.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const raw = cmdInput.value.trim();
+      if (!raw) return;
+      logCmd("az@itstypho:~$ " + raw, "out-bright");
+      const cmd = raw.toLowerCase();
+
+      if (cmd === "help") {
+        logCmd("Commands: whoami | az | stack | mode copper | mode lidar | mode thermal | clear");
+      } else if (cmd === "whoami") {
+        logCmd("Tyler Vore (ItsTypho) — IT Systems, Live Production, Unreal Engine 5+", "out-copper");
+      } else if (cmd === "az") {
+        logCmd("Phoenix / Tempe, Arizona (33.4484° N, 112.0740° W) · MST (No DST)", "out-copper");
+      } else if (cmd === "stack") {
+        logCmd("10GbE / Linux / Windows Server / UE5+ / OBS / SDI-NDI / LED Volumes");
+      } else if (cmd === "mode copper" || cmd === "mode 0") {
+        window.setTerrainMode(0);
+        logCmd("Terrain shader switched -> 01 Copper Dusk", "out-copper");
+      } else if (cmd === "mode lidar" || cmd === "mode 1") {
+        window.setTerrainMode(1);
+        logCmd("Terrain shader switched -> 02 LiDAR Mesh", "out-copper");
+      } else if (cmd === "mode thermal" || cmd === "mode 2") {
+        window.setTerrainMode(2);
+        logCmd("Terrain shader switched -> 03 Desert Thermal", "out-copper");
+      } else if (cmd === "clear") {
+        cmdOutput.innerHTML = "";
+      } else {
+        logCmd("Unknown command. Type 'help' for options.");
+      }
+      cmdInput.value = "";
+    });
+
+    document.querySelectorAll(".cmd-quick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [type, val] = btn.dataset.action.split(":");
+        if (type === "mode") {
+          window.setTerrainMode(Number(val));
+          closeCmd();
+        } else if (type === "nav") {
+          closeCmd();
+          document.querySelector(val).scrollIntoView({ behavior: "smooth" });
+        } else if (type === "copy") {
+          copyEmail();
+          logCmd("Copied contact@tylervore.com to clipboard.", "out-copper");
+        }
+      });
+    });
+
+    // =========================================================================
+    // 7. COPY EMAIL BUTTON
+    // =========================================================================
+    const copyBtn = document.getElementById("copyEmailBtn");
+    function copyEmail() {
+      const email = copyBtn.dataset.email;
+      const done = () => {
+        copyBtn.textContent = "COPIED // " + email;
+        setTimeout(() => (copyBtn.textContent = email + " [COPY]"), 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(done).catch(() => fallbackCopy(email, done));
+      } else {
+        fallbackCopy(email, done);
+      }
+    }
+    copyBtn.addEventListener("click", copyEmail);
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+  </script>
+</body>
+</html>
