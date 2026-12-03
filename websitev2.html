@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tyler Vore — ItsTypho</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --ink: #f2f2f0;
+      --muted: #848b96;
+      --hairline: rgba(242, 242, 240, 0.13);
+      --hairline-strong: rgba(242, 242, 240, 0.28);
+      --max-w: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .identity {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .identity span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .nav {
+      display: flex;
+      align-items: baseline;
+      gap: 28px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .nav a {
+      transition: color 0.15s ease;
+    }
+
+    .nav a:hover {
+      color: var(--ink);
+    }
+
+    /* ---------- Intro (Left-to-Right, Compact) ---------- */
+    .intro {
+      padding: 52px 0 44px;
+      border-bottom: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px 48px;
+      align-items: end;
+    }
+
+    .intro h1 {
+      font-size: clamp(2rem, 4vw, 3.15rem);
+      font-weight: 600;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      margin-left: -0.045em; /* optical left edge alignment */
+    }
+
+    .intro-summary {
+      font-size: 0.98rem;
+      color: var(--muted);
+      max-width: 420px;
+      padding-bottom: 2px; /* optical baseline balance with h1 */
+    }
+
+    /* ---------- Section Chrome ---------- */
+    .section {
+      padding: 48px 0 56px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .section-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin-left: -0.02em;
+    }
+
+    /* ---------- Plain Typographic Filters ---------- */
+    .filters {
+      display: flex;
+      align-items: baseline;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      font-size: 0.88rem;
+      color: var(--muted);
+      padding: 3px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-tab:hover {
+      color: var(--ink);
+    }
+
+    .filter-tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    /* ---------- Work Grid (Sharp Frames, No Cards) ---------- */
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 40px 28px;
+    }
+
+    .work-item {
+      cursor: pointer;
+      display: block;
+    }
+
+    .work-item.hidden {
+      display: none;
+    }
+
+    .work-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: rgba(242, 242, 240, 0.03);
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid var(--hairline);
+      transition: border-color 0.2s ease;
+    }
+
+    .work-item:hover .work-frame {
+      border-color: var(--hairline-strong);
+    }
+
+    .work-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .work-item:hover .work-frame img {
+      transform: scale(1.02);
+    }
+
+    .work-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 4px;
+    }
+
+    .work-title {
+      font-size: 0.98rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+
+    .work-cat {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .work-caption {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* ---------- Skills (Left-to-Right Spec Rows) ---------- */
+    .spec-list {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 12px 36px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--hairline);
+      align-items: baseline;
+    }
+
+    .spec-name {
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .spec-items {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .spec-items span {
+      color: var(--ink);
+    }
+
+    /* ---------- Contact & Footer ---------- */
+    .contact {
+      padding: 48px 0 56px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px 40px;
+      flex-wrap: wrap;
+    }
+
+    .contact-left {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .contact-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .email-btn {
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--hairline-strong);
+      transition: border-color 0.15s ease;
+    }
+
+    .email-btn:hover {
+      border-bottom-color: var(--ink);
+    }
+
+    .contact-links {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .contact-links a:hover {
+      color: var(--ink);
+    }
+
+    /* ---------- Lightbox Modal ---------- */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(11, 12, 14, 0.92);
+      padding: 28px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 920px;
+      background: var(--bg);
+      border: 1px solid var(--hairline-strong);
+    }
+
+    .modal-media {
+      width: 100%;
+      max-height: 72vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .modal-media img {
+      width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-bar {
+      padding: 16px 20px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .modal-title {
+      font-size: 0.96rem;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .modal-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .modal-close {
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    @media (max-width: 780px) {
+      .intro {
+        grid-template-columns: 1fr;
+        padding: 40px 0 36px;
+      }
+
+      .work-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .spec-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 16px 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .wrap {
+        padding: 0 18px;
+      }
+
+      .nav {
+        gap: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="header">
+    <div class="wrap header-row">
+      <div class="identity">
+        Tyler Vore <span>ItsTypho</span>
+      </div>
+      <nav class="nav">
+        <a href="#work">Work</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Intro -->
+    <section class="intro">
+      <h1>IT Systems, Live Production &amp; Real-Time 3D.</h1>
+      <p class="intro-summary">
+        Computer systems and network infrastructure, broadcast observing, and Unreal Engine environments for live sets and virtual production.
+      </p>
+    </section>
+
+    <!-- Selected Work -->
+    <section id="work" class="section">
+      <div class="section-top">
+        <h2 class="section-title">Selected Work</h2>
+        <div class="filters" role="group" aria-label="Filter work">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="broadcast">Broadcast</button>
+          <button class="filter-tab" data-filter="3d">3D / Unreal</button>
+          <button class="filter-tab" data-filter="production">Production</button>
+        </div>
+      </div>
+
+      <div class="work-grid">
+        <article class="work-item" data-category="broadcast">
+          <div class="work-frame">
+            <img
+              src="https://raw.githubusercontent.com/ItsTypho/itstypho.github.io/refs/heads/main/samsungobs.jpg"
+              alt="Tournament Broadcast & Observing"
+              onerror="this.style.opacity='0';"
+            />
+          </div>
+          <div class="work-row">
+            <h3 class="work-title">Tournament Broadcast &amp; Observing</h3>
+            <span class="work-cat">Broadcast</span>
+          </div>
+          <p class="work-caption">Live Counter-Strike observing and camera direction.</p>
+        </article>
+
+        <article class="work-item" data-category="3d">
+          <div class="work-frame">
+            <img
+              src="https://raw.githubusercontent.com/ItsTypho/itstypho.github.io/refs/heads/main/blueprint5.png"
+              alt="Unreal Engine Environment Study"
+              onerror="this.style.opacity='0';"
+            />
+          </div>
+          <div class="work-row">
+            <h3 class="work-title">Unreal Engine Environment Study</h3>
+            <span class="work-cat">3D / Unreal</span>
+          </div>
+          <p class="work-caption">Real-time lighting, shaders, and scene composition in UE5.</p>
+        </article>
+
+        <article class="work-item" data-category="3d">
+          <div class="work-frame">
+            <img
+              src="https://github.com/ItsTypho/itstypho.github.io/blob/main/UnrealBlocking.png?raw=true"
+              alt="Custom Scene & Map Blockout"
+              onerror="this.style.opacity='0';"
+            />
+          </div>
+          <div class="work-row">
+            <h3 class="work-title">Custom Scene &amp; Map Blockout</h3>
+            <span class="work-cat">3D / Unreal</span>
+          </div>
+          <p class="work-caption">Layout iteration, sightline testing, and spatial polish.</p>
+        </article>
+
+        <article class="work-item" data-category="production">
+          <div class="work-frame">
+            <img
+              src="https://github.com/ItsTypho/itstypho.github.io/blob/main/blueprint6.png?raw=true"
+              alt="3D & Custom Production Programming"
+              onerror="this.style.opacity='0';"
+            />
+          </div>
+          <div class="work-row">
+            <h3 class="work-title">3D &amp; Custom Production Tooling</h3>
+            <span class="work-cat">Production</span>
+          </div>
+          <p class="work-caption">Custom programming, modeling, and virtual broadcast pipelines.</p>
+        </article>
+
+        <!-- To add another project later, copy one <article class="work-item"> block above and paste it here -->
+      </div>
+    </section>
+
+    <!-- Skills (Left-to-Right Spec Sheet) -->
+    <section id="skills" class="section">
+      <div class="section-top">
+        <h2 class="section-title">Skills &amp; Infrastructure</h2>
+      </div>
+
+      <div class="spec-list">
+        <div class="spec-row">
+          <div class="spec-name">Live Production Infrastructure</div>
+          <div class="spec-items">
+            <span>Large-Scale Networks &amp; Servers</span> &middot; Live Set Operations &middot; Custom Hardware–Software Solutions &middot; LED Volume Maintenance
+          </div>
+        </div>
+
+        <div class="spec-row">
+          <div class="spec-name">3D &amp; Real-Time Design</div>
+          <div class="spec-items">
+            <span>Unreal Engine 5+</span> &middot; Level Design &amp; Optimization &middot; Lighting &amp; Shaders &middot; Asset Pipelines &amp; Backups
+          </div>
+        </div>
+
+        <div class="spec-row">
+          <div class="spec-name">Media &amp; Visual Production</div>
+          <div class="spec-items">
+            <span>Virtual Environments (Storyboard to Delivery)</span> &middot; Color &amp; Composition &middot; Graphic Design &middot; Content Strategy
+          </div>
+        </div>
+
+        <div class="spec-row">
+          <div class="spec-name">Team &amp; Program Leadership</div>
+          <div class="spec-items">
+            <span>Coaching &amp; Roster Management</span> &middot; Event Ops &middot; Coordinating Meetings &middot; Project Management
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <footer id="contact" class="contact">
+      <div class="contact-left">
+        <span class="contact-label">Contact</span>
+        <button class="email-btn" id="copyEmailBtn" data-email="contact@tylervore.com">
+          contact@tylervore.com
+        </button>
+      </div>
+      <div class="contact-links">
+        <a href="https://twitch.tv/itstypho" target="_blank" rel="noopener noreferrer">Twitch</a>
+        <a href="https://x.com/ItsTypho" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Lightbox -->
+  <div class="modal-backdrop" id="lightboxModal" aria-hidden="true">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-media">
+        <img id="modalImg" src="" alt="" />
+      </div>
+      <div class="modal-bar">
+        <div>
+          <div class="modal-title" id="modalTitle"></div>
+          <div class="modal-desc" id="modalDesc"></div>
+        </div>
+        <button class="modal-close" id="modalCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Filter tabs
+    const tabs = document.querySelectorAll(".filter-tab");
+    const items = document.querySelectorAll(".work-item");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+
+        const filter = tab.dataset.filter;
+        items.forEach((item) => {
+          item.classList.toggle("hidden", filter !== "all" && item.dataset.category !== filter);
+        });
+      });
+    });
+
+    // Lightbox anchored near clicked item (prevents off-screen modal in tall Google Sites embeds)
+    const modal = document.getElementById("lightboxModal");
+    const modalBox = document.getElementById("modalBox");
+    const modalImg = document.getElementById("modalImg");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+    items.forEach((item) => {
+      item.addEventListener("click", () => {
+        const img = item.querySelector("img");
+        modalImg.src = img.getAttribute("src");
+        modalImg.alt = item.querySelector(".work-title").textContent;
+        modalTitle.textContent = item.querySelector(".work-title").textContent;
+        modalDesc.textContent = item.querySelector(".work-caption").textContent;
+
+        const rect = item.getBoundingClientRect();
+        const maxTop = Math.max(24, document.documentElement.scrollHeight - 540);
+        modalBox.style.marginTop = Math.max(24, Math.min(rect.top - 24, maxTop)) + "px";
+
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      });
+    });
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    modalCloseBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // Copy email with iframe fallback
+    const copyBtn = document.getElementById("copyEmailBtn");
+    copyBtn.addEventListener("click", () => {
+      const email = copyBtn.dataset.email;
+      const showCopied = () => {
+        copyBtn.textContent = "Copied — " + email;
+        setTimeout(() => {
+          copyBtn.textContent = email;
+        }, 2000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(showCopied).catch(() => fallbackCopy(email, showCopied));
+      } else {
+        fallbackCopy(email, showCopied);
+      }
+    });
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+  </script>
+</body>
+</html>
